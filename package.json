@@ -1,0 +1,27 @@
+{
+  "name": "cyclo-fix",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Espace client de l'atelier Cyclo'Fix",
+  "scripts": {
+    "start": "node --env-file=.env src/server.js",
+    "dev": "node --watch --env-file=.env src/server.js",
+    "verifier": "node --env-file-if-exists=.env scripts/verifier.js",
+    "db:init": "node --env-file-if-exists=.env scripts/init-database.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "express-session": "^1.19.0",
+    "pg": "^8.23.1",
+    "swagger-ui-express": "^5.0.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "cheerio": "^1.2.0"
+  }
+}

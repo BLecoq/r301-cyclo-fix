@@ -1,0 +1,14 @@
+<%- include('partials/header') %>
+<h1>Se connecter</h1>
+<% if (message) { %><p class="success" role="status"><%= message %></p><% } %>
+<%- include('partials/errors') %>
+<form action="/sessions" method="post" class="account-form">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" value="<%= values.email || '' %>" autocomplete="username" maxlength="254" required>
+  <label for="password">Mot de passe</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" maxlength="1024" required>
+  <button type="submit">Se connecter</button>
+</form>
+<p>Pas encore de compte ? <a href="/comptes/nouveau">Créer un compte</a></p>
+<%- include('partials/footer') %>

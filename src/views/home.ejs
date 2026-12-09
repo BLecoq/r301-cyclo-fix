@@ -1,0 +1,11 @@
+<%- include('partials/header') %>
+<h1>Bienvenue chez Cyclo’Fix</h1>
+<p>Votre atelier de réparation de vélos</p>
+<% if (currentUser) { %>
+  <p>Bonjour <%= currentUser.first_name %>.</p>
+  <a href="/compte">Accéder à mon compte</a>
+<% } else { %>
+  <p>Créez votre compte pour retrouver votre espace client.</p>
+  <a href="/comptes/nouveau">Créer un compte</a>
+<% } %>
+<%- include('partials/footer') %>

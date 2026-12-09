@@ -1,0 +1,9 @@
+<% if (Object.keys(errors).length) { %>
+  <div class="errors" role="alert">
+    <ul>
+      <% for (const [field, error] of Object.entries(errors)) { %>
+        <li id="error-<%= field %>"><%= error %></li>
+      <% } %>
+    </ul>
+  </div>
+<% } %>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | Cyclo’Fix</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header>
+    <nav aria-label="Navigation principale">
+      <a href="/">Cyclo’Fix</a>
+      <% if (currentUser) { %>
+        <a href="/compte">Mon compte</a>
+        <form action="/sessions/courante" method="post">
+          <input type="hidden" name="_method" value="DELETE">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit">Se déconnecter</button>
+        </form>
+      <% } else { %>
+        <a href="/sessions/nouvelle">Se connecter</a>
+        <a href="/comptes/nouveau">Créer un compte</a>
+      <% } %>
+    </nav>
+  </header>
+  <main>

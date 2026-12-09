@@ -1,0 +1,122 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: #23332c;
+  background: #f5f7f5;
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+}
+
+header {
+  padding: 1rem;
+  background: #1b4936;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  max-width: 800px;
+  margin: auto;
+}
+
+nav a {
+  color: white;
+  font-weight: bold;
+}
+
+nav form {
+  margin: 0;
+}
+
+main {
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  background: white;
+}
+
+a {
+  color: #1b4936;
+}
+
+.account-form {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 480px;
+}
+
+label, dt {
+  font-weight: bold;
+}
+
+input, button {
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid #718477;
+  border-radius: 4px;
+  font: inherit;
+}
+
+button {
+  color: white;
+  background: #1b4936;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #143929;
+}
+
+:focus-visible {
+  outline: 3px solid #b47700;
+  outline-offset: 3px;
+}
+
+[aria-invalid="true"] {
+  border-color: #9c2020;
+}
+
+.errors, .success {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid;
+}
+
+.errors {
+  color: #8b1818;
+  background: #fff0ef;
+}
+
+.success {
+  color: #1b4936;
+  background: #edf7ee;
+}
+
+.help {
+  margin: 0 0 0.5rem;
+}
+
+dd {
+  margin: 0 0 1rem;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  padding: 1rem;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  main {
+    margin: 1rem 0;
+    padding: 1rem;
+  }
+
+  nav {
+    gap: 0.75rem;
+  }
+}

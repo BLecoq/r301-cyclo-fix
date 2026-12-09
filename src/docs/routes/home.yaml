@@ -1,0 +1,19 @@
+/:
+  get:
+    tags:
+      - Accueil
+    summary: Afficher la page d’accueil
+    operationId: getHome
+    responses:
+      '200':
+        description: Page d’accueil faite avec EJS.
+        content:
+          text/html:
+            schema:
+              type: string
+      '500':
+        description: Erreur du serveur lors du rendu de la page.
+        content:
+          text/html:
+            schema:
+              type: string

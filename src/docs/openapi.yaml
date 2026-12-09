@@ -1,0 +1,15 @@
+openapi: 3.0.3
+info:
+  title: Cyclo’Fix
+  version: 0.1.0
+  description: Gestion de comptes clients.
+servers:
+  - url: /
+paths: {}
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: cyclofix.sid
+      description: Cookie HttpOnly envoyé après connexion ou inscription.
