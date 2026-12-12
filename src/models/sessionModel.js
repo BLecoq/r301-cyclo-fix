@@ -1,14 +1,4 @@
 const pool = require('../config/database');
-const { duration } = require('../config/session');
-
-function resolveUserId(data) {
-  return data?.userId ? Number(data.userId) : null;
-}
-
-function resolveExpiresAt(data) {
-  const maxAge = data?.cookie?.maxAge ? Number(data.cookie.maxAge) : duration;
-  return new Date(Date.now() + maxAge);
-}
 
 async function findById(id) {
   const { rows } = await pool.query(
@@ -22,8 +12,8 @@ async function findById(id) {
 }
 
 async function save(id, data) {
-  const userId = resolveUserId(data);
-  const expiresAt = resolveExpiresAt(data);
+  const userId = data.userId ?? null;
+  const expiresAt = new Date(data.cookie.expires);
 
   await pool.query(
     `INSERT INTO sessions (id, user_id, data, expires_at)
