@@ -1,0 +1,13 @@
+/comptes/nouveau:
+  get:
+    tags:
+      - Comptes
+    summary: Formulaire d’inscription
+    operationId: registrationForm
+    responses:
+      "200":
+        description: Formulaire HTML avec jeton CSRF.
+        content:
+          text/html:
+            schema:
+              type: string

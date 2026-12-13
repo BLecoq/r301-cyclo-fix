@@ -5,6 +5,7 @@ const swaggerDocument = require('./config/swagger');
 const sessionConfig = require('./config/session');
 const { csrf } = require('./middlewares/securityMiddleware');
 const homeRoutes = require('./routes/homeRoutes');
+const accountRoutes = require('./routes/accountRoutes');
 
 const app = express();
 
@@ -28,6 +29,7 @@ app.use((req, res, next) => {
   next();
 });
 app.use('/', homeRoutes);
+app.use('/', accountRoutes);
 
 app.use((req, res) => {
   res.status(404).render('error', { title: 'Page introuvable', message: 'Cette page n’existe pas.' });

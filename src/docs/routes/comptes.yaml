@@ -1,0 +1,78 @@
+/comptes:
+  post:
+    tags:
+      - Comptes
+    summary: Création d’un compte
+    operationId: createAccount
+    description: L’email est normalisé en minuscules.
+    requestBody:
+      required: true
+      content:
+        application/x-www-form-urlencoded:
+          schema:
+            type: object
+            required:
+              - _csrf
+              - firstName
+              - lastName
+              - email
+              - password
+              - passwordConfirmation
+            properties:
+              _csrf:
+                type: string
+                description: Jeton _csrf du formulaire, avec le cookie de la même session.
+              firstName:
+                type: string
+                minLength: 1
+                maxLength: 100
+              lastName:
+                type: string
+                minLength: 1
+                maxLength: 100
+              email:
+                type: string
+                format: email
+                maxLength: 254
+              password:
+                type: string
+                format: password
+                minLength: 10
+                maxLength: 1024
+                pattern: "[0-9]"
+                description: Au moins dix caractères et un chiffre.
+              passwordConfirmation:
+                type: string
+                format: password
+                description: Doit correspondre au mot de passe.
+    responses:
+      "201":
+        description: Compte créé, avec page de confirmation.
+        content:
+          text/html:
+            schema:
+              type: string
+      "403":
+        description: Jeton CSRF absent, incorrect ou expiré.
+        content:
+          text/html:
+            schema:
+              type: string
+      "422":
+        description: Formulaire invalide, champs conservés sauf les mots de passe.
+        content:
+          text/html:
+            schema:
+              type: string
+      "429":
+        description: Trop de tentatives. Patienter avant de réessayer.
+        content:
+          text/html:
+            schema:
+              type: string
+      "500":
+        description: Erreur du serveur.
+        content:
+          text/html:
+            schema:
+              type: string

@@ -1,5 +1,8 @@
 <%- include('partials/header') %>
 <h1>Créer un compte</h1>
+<% if (created) { %>
+  <p class="success" role="status">Votre compte a été créé.</p>
+<% } else { %>
 <p>Tous les champs sont obligatoires.</p>
 <%- include('partials/errors') %>
 <form action="/comptes" method="post" class="account-form">
@@ -17,5 +20,6 @@
   <input id="passwordConfirmation" name="passwordConfirmation" type="password" autocomplete="new-password" maxlength="1024" required aria-invalid="<%= !!errors.passwordConfirmation %>">
   <button type="submit">Créer mon compte</button>
 </form>
+<% } %>
 <p>Déjà inscrit ? <a href="/sessions/nouvelle">Se connecter</a></p>
 <%- include('partials/footer') %>

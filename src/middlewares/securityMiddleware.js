@@ -1,4 +1,5 @@
 const { randomBytes, timingSafeEqual } = require('node:crypto');
+const { rateLimit } = require('express-rate-limit');
 
 function csrf(req, res, next) {
   if (!req.session.csrfToken) req.session.csrfToken = randomBytes(32).toString('hex');
@@ -13,4 +14,17 @@ function csrf(req, res, next) {
   res.status(403).render('error', { title: 'Formulaire expiré', message: 'Rechargez le formulaire puis réessayez.' });
 }
 
-module.exports = { csrf };
+function limiter(limit, windowMs) {
+  return rateLimit({
+    limit,
+    windowMs,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    skipSuccessfulRequests: true,
+    handler(req, res) {
+      res.status(429).render('error', { title: 'Trop de tentatives', message: 'Veuillez patienter avant de réessayer.' });
+    }
+  });
+}
+
+module.exports = { csrf, limiter };
