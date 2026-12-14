@@ -3,6 +3,7 @@ const path = require('node:path');
 const swaggerUi = require('swagger-ui-express');
 const swaggerDocument = require('./config/swagger');
 const sessionConfig = require('./config/session');
+const { loadUser } = require('./middlewares/authMiddleware');
 const { csrf } = require('./middlewares/securityMiddleware');
 const homeRoutes = require('./routes/homeRoutes');
 const accountRoutes = require('./routes/accountRoutes');
@@ -23,6 +24,7 @@ app.use(express.static(path.join(__dirname, '..', 'public')));
 app.use(express.urlencoded({ extended: false, limit: '10kb', parameterLimit: 30 }));
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 app.use(sessionConfig.middleware());
+app.use(loadUser);
 app.use(csrf);
 app.use((req, res, next) => {
   res.set('Cache-Control', 'no-store');

@@ -1,0 +1,21 @@
+/sessions/nouvelle:
+  get:
+    tags:
+      - Sessions
+    summary: Formulaire de connexion
+    operationId: loginForm
+    parameters:
+      - name: message
+        in: query
+        schema:
+          type: string
+          enum:
+            - deconnexion
+        description: Affiche le message de déconnexion.
+    responses:
+      "200":
+        description: Formulaire HTML avec jeton CSRF.
+        content:
+          text/html:
+            schema:
+              type: string

@@ -1,6 +1,9 @@
+const { randomBytes } = require('node:crypto');
 const userModel = require('../models/userModel');
 const passwordService = require('./passwordService');
 const { text, validateRegistration } = require('./validationService');
+
+const dummyHash = passwordService.hash(randomBytes(32).toString('hex'));
 
 async function register(body) {
   const values = {
@@ -22,4 +25,11 @@ async function register(body) {
   return { values: {}, errors: {}, created: true };
 }
 
-module.exports = { register };
+async function authenticate(email, password) {
+  const user = await userModel.findByEmail(text(email));
+  const value = text(password);
+  const valid = await passwordService.verify(value.length <= 1024 ? value : '', user?.password_hash || await dummyHash);
+  return valid && user ? user : null;
+}
+
+module.exports = { register, authenticate };

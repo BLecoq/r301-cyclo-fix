@@ -1,4 +1,4 @@
-const { randomBytes, scrypt } = require('node:crypto');
+const { randomBytes, scrypt, timingSafeEqual } = require('node:crypto');
 const { promisify } = require('node:util');
 
 const derive = promisify(scrypt);
@@ -10,4 +10,12 @@ async function hash(password) {
   return `scrypt:32768:8:3:${salt}:${key.toString('hex')}`;
 }
 
-module.exports = { hash };
+async function verify(password, encoded) {
+  const [algorithm, n, r, p, salt, value] = encoded.split(':');
+  if (algorithm !== 'scrypt' || n !== '32768' || r !== '8' || p !== '3') return false;
+  if (!/^[a-f0-9]{32}$/.test(salt) || !/^[a-f0-9]{128}$/.test(value)) return false;
+  const key = await derive(password, salt, 64, options);
+  return timingSafeEqual(key, Buffer.from(value, 'hex'));
+}
+
+module.exports = { hash, verify };

@@ -10,5 +10,4 @@
   <dt>Compte créé le</dt>
   <dd><time datetime="<%= new Date(currentUser.created_at).toISOString() %>"><%= new Date(currentUser.created_at).toLocaleDateString('fr-FR') %></time></dd>
 </dl>
-<a href="/compte/mot-de-passe">Changer mon mot de passe</a>
 <%- include('partials/footer') %>

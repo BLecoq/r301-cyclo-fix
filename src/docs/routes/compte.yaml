@@ -1,0 +1,28 @@
+/compte:
+  get:
+    tags:
+      - Comptes
+    summary: Profil du client connecté
+    operationId: getAccount
+    security:
+      - sessionCookie: []
+    responses:
+      "200":
+        description: Prénom, nom, email et date de création.
+        content:
+          text/html:
+            schema:
+              type: string
+      "303":
+        description: Connexion nécessaire.
+        headers:
+          Location:
+            description: Destination sur ce site.
+            schema:
+              type: string
+      "500":
+        description: Erreur du serveur.
+        content:
+          text/html:
+            schema:
+              type: string

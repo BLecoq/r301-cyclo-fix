@@ -1,0 +1,61 @@
+/sessions:
+  post:
+    tags:
+      - Sessions
+    summary: Création d’une session
+    operationId: createSession
+    description: Session PostgreSQL de deux heures. Un email inconnu et un mauvais mot de passe
+      produisent le même refus.
+    requestBody:
+      required: true
+      content:
+        application/x-www-form-urlencoded:
+          schema:
+            type: object
+            required:
+              - _csrf
+              - email
+              - password
+            properties:
+              _csrf:
+                type: string
+                description: Jeton _csrf du formulaire, avec le cookie de la même session.
+              email:
+                type: string
+                format: email
+              password:
+                type: string
+                format: password
+                maxLength: 1024
+    responses:
+      "303":
+        description: "Connexion réussie, redirection vers /compte."
+        headers:
+          Location:
+            description: Destination sur ce site.
+            schema:
+              type: string
+      "403":
+        description: Jeton CSRF absent, incorrect ou expiré.
+        content:
+          text/html:
+            schema:
+              type: string
+      "422":
+        description: Formulaire invalide, champs conservés sauf les mots de passe.
+        content:
+          text/html:
+            schema:
+              type: string
+      "429":
+        description: Trop de tentatives. Patienter avant de réessayer.
+        content:
+          text/html:
+            schema:
+              type: string
+      "500":
+        description: Erreur du serveur.
+        content:
+          text/html:
+            schema:
+              type: string
