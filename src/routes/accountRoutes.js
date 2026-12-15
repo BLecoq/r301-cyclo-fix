@@ -23,4 +23,6 @@ router.post('/codes-reinitialisation', accountController.requestPasswordReset);
 router.get('/reinitialisations/nouvelle', accountController.passwordResetForm);
 router.post('/reinitialisations', accountController.resetPassword);
 
+router.get('/comptoir/codes-reinitialisation', accountController.comptoirResetCode);
+
 module.exports = router;

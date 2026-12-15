@@ -1,3 +1,4 @@
+const { timingSafeEqual } = require('node:crypto');
 const accountService = require('../services/accountService');
 const sessionService = require('../services/sessionService');
 const { text } = require('../services/validationService');
@@ -130,6 +131,27 @@ async function resetPassword(req, res, next) {
   }
 }
 
+async function comptoirResetCode(req, res, next) {
+  try {
+    const expectedKey = process.env.COMPTOIR_KEY || '';
+    const providedKey = String(req.get('x-comptoir-key') || '');
+    const validKey = expectedKey.length > 0
+      && providedKey.length === expectedKey.length
+      && timingSafeEqual(Buffer.from(providedKey), Buffer.from(expectedKey));
+
+    if (!validKey) {
+      return res.status(401).json({ error: 'Clé du comptoir invalide ou absente.' });
+    }
+    const result = await accountService.getActiveResetCode(req.query?.email);
+    if (!result) {
+      return res.status(404).json({ error: 'Aucun code actif pour cet email.' });
+    }
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   registrationForm,
   register,
@@ -142,5 +164,6 @@ module.exports = {
   passwordResetRequestForm,
   passwordResetForm,
   requestPasswordReset,
-  resetPassword
+  resetPassword,
+  comptoirResetCode
 };

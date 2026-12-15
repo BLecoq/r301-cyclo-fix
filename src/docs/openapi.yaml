@@ -13,3 +13,8 @@ components:
       in: cookie
       name: cyclofix.sid
       description: Cookie HttpOnly de la session.
+    comptoirKey:
+      type: apiKey
+      in: header
+      name: x-comptoir-key
+      description: Clé secrète du comptoir configurée côté serveur.

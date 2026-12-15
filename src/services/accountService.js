@@ -133,4 +133,16 @@ async function resetPassword(body) {
   return { errors: {}, reset: true };
 }
 
-module.exports = { register, authenticate, changePassword, requestPasswordReset, resetPassword };
+async function getActiveResetCode(email) {
+  const user = await userModel.findByEmail(text(email));
+  if (!user) return null;
+  const record = await userModel.findResetCodeByUserId(user.id);
+  if (!record || record.used_at || new Date(record.expires_at).getTime() <= Date.now()) {
+    return null;
+  }
+  const code = passwordService.decryptCode(record.code_encrypted);
+  if (!code) return null;
+  return { code, expiresAt: record.expires_at };
+}
+
+module.exports = { register, authenticate, changePassword, requestPasswordReset, resetPassword, getActiveResetCode };
