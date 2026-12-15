@@ -8,8 +8,12 @@ function registrationForm(req, res) {
 
 async function register(req, res, next) {
   try {
-    const { values, errors, created } = await accountService.register(req.body || {});
-    res.status(created ? 201 : 422).render('register', { title: 'Créer un compte', values, errors, created });
+    const { values, errors, created, user } = await accountService.register(req.body || {});
+    if (!created) {
+      return res.status(422).render('register', { title: 'Créer un compte', values, errors, created: false });
+    }
+    await sessionService.connect(req, user);
+    res.redirect(303, '/compte');
   } catch (err) {
     next(err);
   }

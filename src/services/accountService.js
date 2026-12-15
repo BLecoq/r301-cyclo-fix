@@ -17,12 +17,12 @@ async function register(body) {
 
   const passwordHash = await passwordService.hash(password);
   try {
-    await userModel.create({ ...values, passwordHash });
+    const user = await userModel.create({ ...values, passwordHash });
+    return { values: {}, errors: {}, created: true, user };
   } catch (error) {
     if (error.code !== '23505' || error.constraint !== 'users_email_key') throw error;
-    return { values, errors: { email: 'Un compte existe déjà avec cet email.' }, created: false };
+    return { values, errors: { email: 'Un compte existe déjà avec cet email.' }, created: false, user: null };
   }
-  return { values: {}, errors: {}, created: true };
 }
 
 async function authenticate(email, password) {
