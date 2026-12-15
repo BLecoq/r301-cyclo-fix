@@ -45,6 +45,7 @@ app.use((err, req, res, next) => {
     title: status === 500 ? 'Erreur du serveur' : 'Requête invalide',
     message: status === 500 ? 'Une erreur est survenue. Réessayez plus tard.' : 'Le formulaire transmis est invalide ou trop volumineux.'
   });
+  console.error('Erreur lors du traitement de la requête :', err);
 });
 
 module.exports = app;

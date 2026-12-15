@@ -8,6 +8,13 @@ function save(req) {
   return new Promise((resolve, reject) => req.session.save(error => error ? reject(error) : resolve()));
 }
 
+function destroy(req) {
+  return new Promise((resolve, reject) => {
+    if (!req.session) return resolve();
+    req.session.destroy(error => error ? reject(error) : resolve());
+  });
+}
+
 async function connect(req, user) {
   await regenerate(req);
   req.session.userId = user.id;
@@ -16,4 +23,13 @@ async function connect(req, user) {
   await save(req);
 }
 
-module.exports = { regenerate, connect };
+async function disconnect(req, res, cookieName = 'cyclofix.sid') {
+  await destroy(req);
+  res.clearCookie(cookieName, {
+    httpOnly: true,
+    sameSite: 'lax',
+    path: '/'
+  });
+}
+
+module.exports = { regenerate, connect, disconnect };

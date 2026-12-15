@@ -32,4 +32,59 @@ async function authenticate(email, password) {
   return valid && user ? user : null;
 }
 
-module.exports = { register, authenticate };
+function destroy(req) {
+  return new Promise((resolve, reject) => {
+    if (!req.session) return resolve();
+    req.session.destroy(error => error ? reject(error) : resolve());
+  });
+}
+
+async function disconnect(req, res, cookieName = 'cyclofix.sid') {
+  await destroy(req);
+  res.clearCookie(cookieName, {
+    httpOnly: true,
+    sameSite: 'lax',
+    path: '/'
+  });
+}
+
+async function changePassword(userId, body) {
+  const currentPassword = text(body.currentPassword);
+  const newPassword = text(body.newPassword);
+  const passwordConfirmation = text(body.passwordConfirmation ?? body.newPasswordConfirmation);
+  const errors = {};
+  if (!currentPassword) {
+    errors.currentPassword = 'Le mot de passe actuel est obligatoire.';
+  }
+  if (newPassword.length < 10 || !/\d/.test(newPassword)) {
+    errors.newPassword = 'Le mot de passe doit contenir au moins 10 caractères et au moins un chiffre.';
+  }
+  if (newPassword !== passwordConfirmation) {
+    errors.passwordConfirmation = 'La confirmation ne correspond pas au nouveau mot de passe.';
+  }
+  if (Object.keys(errors).length) {
+    return { errors, updated: false, authVersion: null };
+  }
+  const user = await userModel.findById(userId);
+  const validCurrent = await passwordService.verify(
+    currentPassword.length <= 1024 ? currentPassword : '',
+    user?.password_hash || await dummyHash
+  );
+  if (!user || !validCurrent) {
+    return {
+      errors: { currentPassword: 'Le mot de passe actuel est incorrect.' },
+      updated: false,
+      authVersion: null
+    };
+  }
+
+  const passwordHash = await passwordService.hash(newPassword);
+  const updatedUser = await userModel.updatePassword(userId, passwordHash);
+  return {
+    errors: {},
+    updated: true,
+    authVersion: updatedUser?.auth_version ?? null
+  };
+}
+
+module.exports = { register, authenticate, changePassword };

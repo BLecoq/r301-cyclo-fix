@@ -1,5 +1,8 @@
 <%- include('partials/header') %>
 <h1>Mon compte</h1>
+<% if (typeof message !== 'undefined' && message) { %>
+  <p><%= message %></p>
+<% } %>
 <dl>
   <dt>Prénom</dt>
   <dd><%= currentUser.first_name %></dd>
@@ -10,4 +13,5 @@
   <dt>Compte créé le</dt>
   <dd><time datetime="<%= new Date(currentUser.created_at).toISOString() %>"><%= new Date(currentUser.created_at).toLocaleDateString('fr-FR') %></time></dd>
 </dl>
+<p><a href="/compte/mot-de-passe">Changer mon mot de passe</a></p>
 <%- include('partials/footer') %>

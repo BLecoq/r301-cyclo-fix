@@ -26,3 +26,96 @@
           text/html:
             schema:
               type: string
+
+/compte/mot-de-passe:
+  get:
+    tags:
+      - Comptes
+    summary: Formulaire de changement de mot de passe
+    operationId: getPasswordChangeForm
+    security:
+      - sessionCookie: []
+    responses:
+      "200":
+        description: Formulaire de changement de mot de passe.
+        content:
+          text/html:
+            schema:
+              type: string
+      "303":
+        description: Connexion nécessaire.
+        headers:
+          Location:
+            description: Destination sur ce site.
+            schema:
+              type: string
+      "500":
+        description: Erreur du serveur.
+        content:
+          text/html:
+            schema:
+              type: string
+  post:
+    tags:
+      - Comptes
+    summary: Mise à jour du mot de passe
+    operationId: updatePassword
+    description: Vérifie le mot de passe actuel, met à jour le mot de passe, ferme les autres sessions et garde la session courante active.
+    security:
+      - sessionCookie: []
+    requestBody:
+      required: true
+      content:
+        application/x-www-form-urlencoded:
+          schema:
+            type: object
+            required:
+              - _csrf
+              - currentPassword
+              - newPassword
+              - passwordConfirmation
+            properties:
+              _csrf:
+                type: string
+                description: Jeton _csrf du formulaire, avec le cookie de la même session.
+              currentPassword:
+                type: string
+                format: password
+                maxLength: 1024
+              newPassword:
+                type: string
+                format: password
+                minLength: 10
+                maxLength: 1024
+                pattern: "[0-9]"
+                description: Au moins dix caractères et un chiffre.
+              passwordConfirmation:
+                type: string
+                format: password
+                description: Doit correspondre au nouveau mot de passe.
+    responses:
+      "303":
+        description: Mot de passe mis à jour, redirection vers /compte.
+        headers:
+          Location:
+            description: Destination sur ce site.
+            schema:
+              type: string
+      "403":
+        description: Jeton CSRF absent, incorrect ou expiré.
+        content:
+          text/html:
+            schema:
+              type: string
+      "422":
+        description: Formulaire invalide ou mot de passe actuel incorrect, mots de passe non conservés.
+        content:
+          text/html:
+            schema:
+              type: string
+      "500":
+        description: Erreur du serveur.
+        content:
+          text/html:
+            schema:
+              type: string

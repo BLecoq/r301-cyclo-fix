@@ -6,32 +6,75 @@ function registrationForm(req, res) {
   res.render('register', { title: 'Créer un compte', values: {}, errors: {}, created: false });
 }
 
-async function register(req, res) {
-  const { values, errors, created } = await accountService.register(req.body || {});
-  res.status(created ? 201 : 422).render('register', { title: 'Créer un compte', values, errors, created });
+async function register(req, res, next) {
+  try {
+    const { values, errors, created } = await accountService.register(req.body || {});
+    res.status(created ? 201 : 422).render('register', { title: 'Créer un compte', values, errors, created });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function login(req, res, next) {
+  try {
+    const { email, password } = req.body || {};
+    const user = await accountService.authenticate(email, password);
+
+    if (!user) {
+      return res.status(422).render('login', {
+        title: 'Se connecter',
+        values: { email: text(email) },
+        errors: { login: 'Email ou mot de passe incorrect.' },
+        message: ''
+      });
+    }
+    await sessionService.connect(req, user);
+    res.redirect(303, '/compte');
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function logout(req, res, next) {
+  try {
+    await sessionService.disconnect(req, res);
+    res.redirect(303, '/sessions/nouvelle?disconnected=1');
+  } catch (err) {
+    next(err);
+  }
 }
 
 function loginForm(req, res) {
-  res.render('login', { title: 'Se connecter', values: {}, errors: {}, message: '' });
+  const message = req.query.disconnected === '1' ? 'Vous êtes déconnecté' : '';
+  res.render('login', { title: 'Se connecter', values: {}, errors: {}, message });
 }
 
-async function login(req, res) {
-  const { email, password } = req.body || {};
-  const user = await accountService.authenticate(email, password);
-  if (!user) {
-    return res.status(422).render('login', {
-      title: 'Se connecter',
-      values: { email: text(email) },
-      errors: { login: 'Email ou mot de passe incorrect.' },
-      message: ''
-    });
+function passwordForm(req, res) {
+  res.render('password-change', { title: 'Changer mon mot de passe', errors: {} });
+}
+
+async function updatePassword(req, res, next) {
+  try {
+    const { errors, updated, authVersion } = await accountService.changePassword(req.user.id, req.body || {});
+    if (!updated) {
+      return res.status(422).render('password-change', {
+        title: 'Changer mon mot de passe',
+        errors
+      });
+    }
+    if (authVersion !== null) {
+      req.session.authVersion = authVersion;
+      await new Promise((resolve, reject) => req.session.save(err => (err ? reject(err) : resolve())));
+    }
+    res.redirect(303, '/compte?passwordChanged=1');
+  } catch (err) {
+    next(err);
   }
-  await sessionService.connect(req, user);
-  res.redirect(303, '/compte');
 }
 
 function profile(req, res) {
-  res.render('account', { title: 'Mon compte' });
+  const message = req.query.passwordChanged === '1' ? 'Votre mot de passe a été mis à jour.' : '';
+  res.render('account', { title: 'Mon compte', message });
 }
 
-module.exports = { registrationForm, register, loginForm, login, profile };
+module.exports = { registrationForm, register, loginForm, login, profile, logout,passwordForm, updatePassword };
