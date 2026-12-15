@@ -12,7 +12,7 @@ router.post('/comptes', registrationLimit, accountController.register);
 
 router.get('/sessions/nouvelle', accountController.loginForm);
 router.post('/sessions', loginLimit, accountController.login);
-router.post('/sessions/deconnexion', accountController.logout);
+router.post('/sessions/courante', accountController.logout);
 router.get('/compte', requireUser, accountController.profile);
 
 router.get('/compte/mot-de-passe', requireUser, accountController.passwordForm);

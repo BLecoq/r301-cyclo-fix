@@ -18,6 +18,7 @@ async function loadUser(req, res, next) {
 function requireUser(req, res, next) {
   res.set('Cache-Control', 'no-store');
   if (req.user) return next();
+  req.session.returnTo = req.originalUrl;
   res.redirect(303, '/sessions/nouvelle');
 }
 

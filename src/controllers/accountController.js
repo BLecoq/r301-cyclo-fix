@@ -12,8 +12,12 @@ async function register(req, res, next) {
     if (!created) {
       return res.status(422).render('register', { title: 'Créer un compte', values, errors, created: false });
     }
+    const returnTo = req.session?.returnTo;
     await sessionService.connect(req, user);
-    res.redirect(303, '/compte');
+    const target = typeof returnTo === 'string' && returnTo.startsWith('/') && !returnTo.startsWith('//')
+      ? returnTo
+      : '/compte';
+    res.redirect(303, target);
   } catch (err) {
     next(err);
   }
@@ -32,8 +36,12 @@ async function login(req, res, next) {
         message: ''
       });
     }
+    const returnTo = req.session?.returnTo;
     await sessionService.connect(req, user);
-    res.redirect(303, '/compte');
+    const target = typeof returnTo === 'string' && returnTo.startsWith('/') && !returnTo.startsWith('//')
+      ? returnTo
+      : '/compte';
+    res.redirect(303, target);
   } catch (err) {
     next(err);
   }

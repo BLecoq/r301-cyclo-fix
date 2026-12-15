@@ -12,7 +12,8 @@
       <a href="/">Cyclo’Fix</a>
       <% if (currentUser) { %>
         <a href="/compte">Mon compte</a>
-        <form action="/sessions/deconnexion" method="post">
+        <form action="/sessions/courante" method="post">
+          <input type="hidden" name="_method" value="DELETE">
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <button type="submit">Se déconnecter</button>
         </form>
