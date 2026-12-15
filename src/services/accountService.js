@@ -1,4 +1,4 @@
-const { randomBytes } = require('node:crypto');
+const { randomBytes, randomInt } = require('node:crypto');
 const userModel = require('../models/userModel');
 const passwordService = require('./passwordService');
 const { text, validateRegistration } = require('./validationService');
@@ -50,7 +50,7 @@ async function disconnect(req, res, cookieName = 'cyclofix.sid') {
 
 async function changePassword(userId, body) {
   const currentPassword = text(body.currentPassword);
-  const newPassword = text(body.newPassword);
+  const newPassword = text(body.password ?? body.newPassword);
   const passwordConfirmation = text(body.passwordConfirmation ?? body.newPasswordConfirmation);
   const errors = {};
   if (!currentPassword) {
@@ -87,4 +87,50 @@ async function changePassword(userId, body) {
   };
 }
 
-module.exports = { register, authenticate, changePassword };
+async function requestPasswordReset(email) {
+  const user = await userModel.findByEmail(text(email));
+  if (user) {
+    const code = randomInt(0, 1000000).toString().padStart(6, '0');
+    const codeHash = await passwordService.hash(code);
+    const codeEncrypted = passwordService.encryptCode(code);
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+    await userModel.saveResetCode({ userId: user.id, codeHash, codeEncrypted, expiresAt });
+  } else {
+    await passwordService.hash('000000');
+  }
+  return 'Si un compte existe avec cet email, un code a été créé. Appelez-nous au 03 84 00 00 00.';
+}
+
+async function resetPassword(body) {
+  const email = text(body.email);
+  const code = text(body.code);
+  const password = text(body.password);
+  const passwordConfirmation = text(body.passwordConfirmation);
+  const errors = {};
+
+  if (password.length < 10 || !/\d/.test(password)) {
+    errors.password = 'Le mot de passe doit contenir au moins 10 caractères et au moins un chiffre.';
+  }
+  if (password !== passwordConfirmation) {
+    errors.passwordConfirmation = 'La confirmation ne correspond pas au mot de passe.';
+  }
+  if (Object.keys(errors).length) {
+    return { errors, reset: false };
+  }
+
+  const user = await userModel.findByEmail(email);
+  const record = user ? await userModel.findResetCodeByUserId(user.id) : null;
+  const notExpired = record && !record.used_at && new Date(record.expires_at).getTime() > Date.now();
+  const validCode = await passwordService.verify(code, notExpired ? record.code_hash : await dummyHash);
+
+  if (!user || !notExpired || !validCode) {
+    return { errors: { code: 'Code invalide ou expiré.' }, reset: false };
+  }
+
+  await userModel.markResetCodeUsed(user.id);
+  const passwordHash = await passwordService.hash(password);
+  await userModel.updatePassword(user.id, passwordHash);
+  return { errors: {}, reset: true };
+}
+
+module.exports = { register, authenticate, changePassword, requestPasswordReset, resetPassword };

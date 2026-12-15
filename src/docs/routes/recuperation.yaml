@@ -1,0 +1,61 @@
+/codes-reinitialisation/nouveau:
+  get:
+    summary: Formulaire de demande de code de réinitialisation
+    responses:
+      '200':
+        description: Page HTML du formulaire.
+/codes-reinitialisation:
+  post:
+    summary: Demander un code de réinitialisation
+    requestBody:
+      required: true
+      content:
+        application/x-www-form-urlencoded:
+          schema:
+            type: object
+            required:
+              - email
+            properties:
+              email:
+                type: string
+                format: email
+    responses:
+      '200':
+        description: Message discret confirmant la prise en compte de la demande.
+/reinitialisations/nouvelle:
+  get:
+    summary: Formulaire de réinitialisation du mot de passe
+    responses:
+      '200':
+        description: Page HTML du formulaire.
+/reinitialisations:
+  post:
+    summary: Réinitialiser le mot de passe avec un code
+    requestBody:
+      required: true
+      content:
+        application/x-www-form-urlencoded:
+          schema:
+            type: object
+            required:
+              - email
+              - code
+              - password
+              - passwordConfirmation
+            properties:
+              email:
+                type: string
+                format: email
+              code:
+                type: string
+              password:
+                type: string
+                format: password
+              passwordConfirmation:
+                type: string
+                format: password
+    responses:
+      '303':
+        description: Mot de passe réinitialisé, redirection vers la connexion.
+      '422':
+        description: Code invalide, expiré ou mot de passe non conforme.

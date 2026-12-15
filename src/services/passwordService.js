@@ -1,4 +1,4 @@
-const { randomBytes, scrypt, timingSafeEqual } = require('node:crypto');
+const { randomBytes, scrypt, timingSafeEqual, createCipheriv, createDecipheriv, createHash } = require('node:crypto');
 const { promisify } = require('node:util');
 
 const derive = promisify(scrypt);
@@ -18,4 +18,25 @@ async function verify(password, encoded) {
   return timingSafeEqual(key, Buffer.from(value, 'hex'));
 }
 
-module.exports = { hash, verify };
+function encryptionKey() {
+  const secret = process.env.COMPTOIR_KEY || process.env.SESSION_SECRET || 'cyclofix-dev-secret';
+  return createHash('sha256').update(secret).digest();
+}
+
+function encryptCode(code) {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv('aes-256-gcm', encryptionKey(), iv);
+  const encrypted = Buffer.concat([cipher.update(code, 'utf8'), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return `${iv.toString('hex')}:${tag.toString('hex')}:${encrypted.toString('hex')}`;
+}
+
+function decryptCode(payload) {
+  const [ivHex, tagHex, dataHex] = String(payload || '').split(':');
+  if (!ivHex || !tagHex || !dataHex) return null;
+  const decipher = createDecipheriv('aes-256-gcm', encryptionKey(), Buffer.from(ivHex, 'hex'));
+  decipher.setAuthTag(Buffer.from(tagHex, 'hex'));
+  return Buffer.concat([decipher.update(Buffer.from(dataHex, 'hex')), decipher.final()]).toString('utf8');
+}
+
+module.exports = { hash, verify, encryptCode, decryptCode };

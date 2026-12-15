@@ -1,0 +1,8 @@
+/sessions/courante:
+  delete:
+    summary: Déconnecter la session courante
+    security:
+      - sessionCookie: []
+    responses:
+      '303':
+        description: Redirection vers la page de connexion.

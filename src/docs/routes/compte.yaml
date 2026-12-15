@@ -55,7 +55,7 @@
           text/html:
             schema:
               type: string
-  post:
+  patch:
     tags:
       - Comptes
     summary: Mise à jour du mot de passe

@@ -57,7 +57,9 @@ async function logout(req, res, next) {
 }
 
 function loginForm(req, res) {
-  const message = req.query.disconnected === '1' ? 'Vous êtes déconnecté' : '';
+  let message = '';
+  if (req.query.disconnected === '1') message = 'Vous êtes déconnecté';
+  if (req.query.passwordReset === '1') message = 'Mot de passe changé, connectez-vous.';
   res.render('login', { title: 'Se connecter', values: {}, errors: {}, message });
 }
 
@@ -97,6 +99,37 @@ function passwordResetForm(req, res) {
   res.render('password-reset', { title: 'Réinitialiser le mot de passe', values: {}, errors: {}, message: '' });
 }
 
+async function requestPasswordReset(req, res, next) {
+  try {
+    const message = await accountService.requestPasswordReset(req.body?.email);
+    res.status(200).render('password-reset-request', {
+      title: 'Mot de passe oublié',
+      values: {},
+      errors: {},
+      message
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function resetPassword(req, res, next) {
+  try {
+    const { errors, reset } = await accountService.resetPassword(req.body || {});
+    if (!reset) {
+      return res.status(422).render('password-reset', {
+        title: 'Réinitialiser le mot de passe',
+        values: { email: text(req.body?.email), code: text(req.body?.code) },
+        errors,
+        message: ''
+      });
+    }
+    res.redirect(303, '/sessions/nouvelle?passwordReset=1');
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   registrationForm,
   register,
@@ -107,5 +140,7 @@ module.exports = {
   passwordForm,
   updatePassword,
   passwordResetRequestForm,
-  passwordResetForm
+  passwordResetForm,
+  requestPasswordReset,
+  resetPassword
 };
