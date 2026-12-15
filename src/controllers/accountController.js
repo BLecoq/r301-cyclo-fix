@@ -77,4 +77,23 @@ function profile(req, res) {
   res.render('account', { title: 'Mon compte', message });
 }
 
-module.exports = { registrationForm, register, loginForm, login, profile, logout,passwordForm, updatePassword };
+function passwordResetRequestForm(req, res) {
+  res.render('password-reset-request', { title: 'Mot de passe oublié', values: {}, errors: {}, message: '' });
+}
+
+function passwordResetForm(req, res) {
+  res.render('password-reset', { title: 'Réinitialiser le mot de passe', values: {}, errors: {}, message: '' });
+}
+
+module.exports = {
+  registrationForm,
+  register,
+  loginForm,
+  login,
+  profile,
+  logout,
+  passwordForm,
+  updatePassword,
+  passwordResetRequestForm,
+  passwordResetForm
+};

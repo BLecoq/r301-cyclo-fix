@@ -18,4 +18,7 @@ router.get('/compte', requireUser, accountController.profile);
 router.get('/compte/mot-de-passe', requireUser, accountController.passwordForm);
 router.post('/compte/mot-de-passe', requireUser, accountController.updatePassword);
 
+router.get('/codes-reinitialisation/nouveau', accountController.passwordResetRequestForm);
+router.get('/reinitialisations/nouvelle', accountController.passwordResetForm);
+
 module.exports = router;
