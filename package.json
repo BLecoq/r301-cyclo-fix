@@ -7,7 +7,8 @@
     "start": "node --env-file=.env src/server.js",
     "dev": "node --watch --env-file=.env src/server.js",
     "verifier": "node --env-file-if-exists=.env scripts/verifier.js",
-    "db:init": "node --env-file-if-exists=.env scripts/init-database.js"
+    "db:init": "node --env-file-if-exists=.env scripts/init-database.js",
+    "db:seed": "node --env-file-if-exists=.env scripts/seed.js"
   },
   "engines": {
     "node": ">=24"
